@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Science Test Bank — March 2023 & PSLET 2013</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#ffffff; --accent:#2563eb; --accent-dark:#1d4ed8;
+    --correct:#16a34a; --wrong:#dc2626; --muted:#64748b; --border:#e2e8f0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0f172a 0%, #1e293b 260px, #f1f5f9 260px);
+    color:#0f172a; min-height:100vh;
+  }
+  header{
+    max-width:900px; margin:0 auto; padding:40px 20px 20px;
+    color:white; text-align:center;
+  }
+  header h1{margin:0 0 8px; font-size:1.8rem;}
+  header p{margin:0; color:#cbd5e1; font-size:0.95rem;}
+  #controls{
+    max-width:900px; margin:20px auto 0; padding:0 20px;
+    display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:center;
+  }
+  select, button{
+    font-size:0.95rem; padding:10px 16px; border-radius:10px; border:1px solid var(--border);
+    background:white; cursor:pointer;
+  }
+  button.primary{
+    background:var(--accent); color:white; border:none; font-weight:600;
+  }
+  button.primary:hover{background:var(--accent-dark);}
+  button.secondary{background:white; color:#334155;}
+  #progress-bar-wrap{
+    max-width:900px; margin:18px auto 0; padding:0 20px;
+  }
+  #progress-track{
+    height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;
+  }
+  #progress-fill{
+    height:100%; width:0%; background:var(--accent); transition:width .2s ease;
+  }
+  #progress-label{
+    text-align:center; color:var(--muted); font-size:0.85rem; margin-top:6px;
+  }
+  main{max-width:900px; margin:24px auto 80px; padding:0 20px;}
+  .q-card{
+    background:var(--card); border-radius:16px; padding:22px 24px; margin-bottom:16px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.08);
+    border:1px solid var(--border);
+  }
+  .q-meta{
+    font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;
+    margin-bottom:6px; font-weight:600;
+  }
+  .q-text{font-size:1.05rem; font-weight:600; margin-bottom:14px; line-height:1.4;}
+  .choice{
+    display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:10px;
+    border:1px solid var(--border); margin-bottom:8px; cursor:pointer; transition:background .12s;
+  }
+  .choice:hover{background:#f8fafc;}
+  .choice input{margin-top:3px; cursor:pointer;}
+  .choice label{cursor:pointer; flex:1; font-size:0.95rem; line-height:1.35;}
+  .choice.selected{border-color:var(--accent); background:#eff6ff;}
+  .choice.correct{border-color:var(--correct); background:#f0fdf4;}
+  .choice.wrong{border-color:var(--wrong); background:#fef2f2;}
+  .result-tag{
+    font-size:0.8rem; font-weight:700; margin-left:auto; padding:2px 8px; border-radius:6px;
+  }
+  .result-tag.correct{color:var(--correct); background:#dcfce7;}
+  .result-tag.wrong{color:var(--wrong); background:#fee2e2;}
+  #score-banner{
+    position:sticky; top:0; z-index:10; background:white; border-bottom:1px solid var(--border);
+    padding:14px 20px; display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  #score-banner.show{display:flex;}
+  #score-banner .score-big{font-size:1.4rem; font-weight:800;}
+  #bottom-bar{
+    max-width:900px; margin:20px auto 60px; padding:0 20px; text-align:center;
+  }
+  #unanswered-note{color:var(--wrong); font-size:0.9rem; margin-top:8px; display:none;}
+  footer{text-align:center; color:var(--muted); font-size:0.8rem; padding:20px;}
+
+  @media (max-width: 600px){
+    header{padding:28px 16px 16px;}
+    header h1{font-size:1.35rem;}
+    header p{font-size:0.85rem;}
+    #controls{padding:0 16px; flex-direction:column; align-items:stretch;}
+    #controls select, #controls button{width:100%;}
+    main{padding:0 12px;}
+    .q-card{padding:16px 16px; border-radius:12px;}
+    .q-text{font-size:1rem;}
+    .choice{padding:12px 12px;}
+    .choice label{font-size:0.92rem;}
+    #score-banner{padding:12px 14px; flex-direction:column; align-items:stretch; text-align:center;}
+    #score-banner > div:last-child{display:flex; gap:8px;}
+    #score-banner > div:last-child button{flex:1;}
+    #bottom-bar{padding:0 16px;}
+    #bottom-bar button{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div id="score-banner">
+  <div>Your score: <span class="score-big" id="score-big">0 / 0</span></div>
+  <div style="display:flex; gap:10px;">
+    <button class="secondary" onclick="scrollToFirstWrong()">Jump to first miss</button>
+    <button class="secondary" onclick="resetQuiz()">Retake quiz</button>
+  </div>
+</div>
+
+<header>
+  <h1>Science Test Bank — March 2023 &amp; PSLET 2013</h1>
+  <p>Select an answer for each question, then submit to see your score and the correct answers.</p>
+</header>
+
+<div id="controls">
+  <select id="batch-select" onchange="onBatchChange()">
+    <option value="ALL">All batches (full test bank)</option>
+  </select>
+  <button class="primary" onclick="submitQuiz()">Submit &amp; Grade</button>
+  <button class="secondary" onclick="resetQuiz()">Reset</button>
+</div>
+
+<div id="progress-bar-wrap">
+  <div id="progress-track"><div id="progress-fill"></div></div>
+  <div id="progress-label">0 of 0 answered</div>
+</div>
+
+<main id="quiz-container"></main>
+
+<div id="bottom-bar">
+  <button class="primary" onclick="submitQuiz()">Submit &amp; Grade</button>
+  <div id="unanswered-note"></div>
+</div>
+
+<footer>Source: Actual March 2023 &amp; Actual Physical Science LET 2013 — Compiled and Verified by Engr. Algin Michael G. Sabac, LPT</footer>
+
+<script src="main.js"></script>
+<script>
+let userAnswers = {}; // index -> selected choice index
+let submitted = false;
+let activeQuestions = [];
+
+// ---- Persistence (localStorage) ----
+// Progress is saved to the browser's localStorage, so it survives switching
+// apps, closing the tab, or reloading the page. It's per-browser/device.
+const STORAGE_KEY = 'sciquiz_progress_v2';
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      batch: document.getElementById('batch-select').value,
+      answers: userAnswers,
+      submitted: submitted
+    }));
+  }catch(e){
+    console.warn('Could not save quiz progress:', e);
+  }
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){
+    console.warn('Could not load saved quiz progress:', e);
+    return null;
+  }
+}
+
+function clearState(){
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+}
+
+function getBatches(){
+  const set = [...new Set(QUIZ_DATA.map(q=>q[0]))];
+  return set;
+}
+
+function initBatchSelect(){
+  const sel = document.getElementById('batch-select');
+  getBatches().forEach(b=>{
+    const opt = document.createElement('option');
+    opt.value = b; opt.textContent = b;
+    sel.appendChild(opt);
+  });
+}
+
+function currentDataset(){
+  const val = document.getElementById('batch-select').value;
+  if(val === 'ALL') return QUIZ_DATA;
+  return QUIZ_DATA.filter(q=>q[0]===val);
+}
+
+// Builds the question cards for activeQuestions, WITHOUT touching
+// userAnswers/submitted. Used both for fresh renders and for restoring.
+function buildCards(){
+  document.getElementById('score-banner').classList.remove('show');
+  activeQuestions = currentDataset();
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  activeQuestions.forEach((q, idx)=>{
+    const [batch, num, text, choices, correct] = q;
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qcard-'+idx;
+    const letters = ['A','B','C','D'];
+    let choicesHtml = '';
+    choices.forEach((c, ci)=>{
+      choicesHtml += `
+        <div class="choice" id="choice-${idx}-${ci}" onclick="selectAnswer(${idx},${ci})">
+          <input type="radio" name="q${idx}" id="radio-${idx}-${ci}" onclick="selectAnswer(${idx},${ci})">
+          <label for="radio-${idx}-${ci}">${letters[ci]}. ${c}</label>
+        </div>`;
+    });
+    card.innerHTML = `
+      <div class="q-meta">${batch} &middot; Question ${num}</div>
+      <div class="q-text">${idx+1}. ${text}</div>
+      ${choicesHtml}
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Applies the visual "selected" state to already-built cards, based on
+// whatever is currently in userAnswers (used when restoring saved progress).
+function applySelectionsToDom(){
+  activeQuestions.forEach((q, idx)=>{
+    const chosen = userAnswers[idx];
+    if(chosen === undefined) return;
+    const choiceEls = document.querySelectorAll(`#qcard-${idx} .choice`);
+    choiceEls.forEach((el,ci)=>{
+      el.classList.toggle('selected', ci===chosen);
+      const radio = document.getElementById(`radio-${idx}-${ci}`);
+      if(radio) radio.checked = (ci===chosen);
+    });
+  });
+}
+
+// Full reset render: clears answers/submitted, rebuilds cards, saves the
+// (now empty) state. Used on batch change, Reset, and Retake quiz.
+function renderQuestions(){
+  submitted = false;
+  userAnswers = {};
+  buildCards();
+  updateProgress();
+  saveState();
+}
+
+function selectAnswer(qIdx, choiceIdx){
+  if(submitted) return;
+  userAnswers[qIdx] = choiceIdx;
+  const choices = document.querySelectorAll(`#qcard-${qIdx} .choice`);
+  choices.forEach((el,ci)=>{
+    el.classList.toggle('selected', ci===choiceIdx);
+    document.getElementById(`radio-${qIdx}-${ci}`).checked = (ci===choiceIdx);
+  });
+  updateProgress();
+  saveState();
+}
+
+function updateProgress(){
+  const total = activeQuestions.length;
+  const answered = Object.keys(userAnswers).length;
+  const pct = total ? Math.round((answered/total)*100) : 0;
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-label').textContent = `${answered} of ${total} answered`;
+}
+
+function submitQuiz(skipScroll){
+  const total = activeQuestions.length;
+  const answered = Object.keys(userAnswers).length;
+  const note = document.getElementById('unanswered-note');
+  if(answered < total){
+    note.style.display = 'block';
+    note.textContent = `You still have ${total-answered} unanswered question(s). Submitting will mark those as incorrect.`;
+  } else {
+    note.style.display = 'none';
+  }
+  submitted = true;
+  let score = 0;
+  activeQuestions.forEach((q, idx)=>{
+    const correct = q[4];
+    const chosen = userAnswers[idx];
+    const isCorrect = chosen === correct;
+    if(isCorrect) score++;
+    const choiceEls = document.querySelectorAll(`#qcard-${idx} .choice`);
+    choiceEls.forEach((el,ci)=>{
+      el.onclick = null;
+      const radio = document.getElementById(`radio-${idx}-${ci}`);
+      radio.onclick = null;
+      radio.disabled = true;
+      el.classList.remove('selected');
+      // remove any old tag
+      const oldTag = el.querySelector('.result-tag');
+      if(oldTag) oldTag.remove();
+      if(ci === correct){
+        el.classList.add('correct');
+        const tag = document.createElement('span');
+        tag.className = 'result-tag correct';
+        tag.textContent = 'Correct answer';
+        el.appendChild(tag);
+      }
+      if(ci === chosen && chosen !== correct){
+        el.classList.add('wrong');
+        const tag = document.createElement('span');
+        tag.className = 'result-tag wrong';
+        tag.textContent = 'Your answer';
+        el.appendChild(tag);
+      }
+    });
+    if(chosen === undefined){
+      const card = document.getElementById('qcard-'+idx);
+      card.style.borderLeft = '4px solid var(--wrong)';
+    }
+  });
+  document.getElementById('score-big').textContent = `${score} / ${total} (${total?Math.round(score/total*100):0}%)`;
+  document.getElementById('score-banner').classList.add('show');
+  saveState();
+  if(!skipScroll){
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+function resetQuiz(){
+  clearState();
+  renderQuestions();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function onBatchChange(){
+  // Switching batches starts that batch fresh (saved automatically).
+  renderQuestions();
+}
+
+function scrollToFirstWrong(){
+  for(let idx=0; idx<activeQuestions.length; idx++){
+    const correct = activeQuestions[idx][4];
+    const chosen = userAnswers[idx];
+    if(chosen !== correct){
+      document.getElementById('qcard-'+idx).scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+  }
+}
+
+initBatchSelect();
+
+// On load, try to restore any progress saved from a previous visit.
+const saved = loadState();
+if(saved){
+  const sel = document.getElementById('batch-select');
+  // Only restore the batch choice if it's still a valid option
+  // (e.g. the test bank hasn't changed since the save).
+  const validBatch = [...sel.options].some(o => o.value === saved.batch);
+  sel.value = validBatch ? saved.batch : 'ALL';
+
+  userAnswers = saved.answers || {};
+  submitted = false;
+  buildCards();
+  applySelectionsToDom();
+  updateProgress();
+
+  if(saved.submitted){
+    submitQuiz(true); // re-grade with restored answers, skip auto-scroll
+  }
+} else {
+  renderQuestions();
+}
+</script>
+</body>
+</html>
